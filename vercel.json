@@ -3,5 +3,46 @@
   "installCommand": "echo skip-install",
   "buildCommand": "rm -rf dist && mkdir -p dist && cp index.html dist/ && cp -r wedding card dist/ && printf 'User-agent: *\\nDisallow: /wedding/links/\\nDisallow: /card/links/\\n' > dist/robots.txt",
   "outputDirectory": "dist",
-  "trailingSlash": true
+  "rewrites": [
+    {
+      "source": "/card",
+      "destination": "/card/index.html"
+    },
+    {
+      "source": "/card/",
+      "destination": "/card/index.html"
+    },
+    {
+      "source": "/card/links",
+      "destination": "/card/links/index.html"
+    },
+    {
+      "source": "/card/links/",
+      "destination": "/card/links/index.html"
+    },
+    {
+      "source": "/wedding",
+      "destination": "/wedding/index.html"
+    },
+    {
+      "source": "/wedding/",
+      "destination": "/wedding/index.html"
+    },
+    {
+      "source": "/wedding/links",
+      "destination": "/wedding/links/index.html"
+    },
+    {
+      "source": "/wedding/links/",
+      "destination": "/wedding/links/index.html"
+    },
+    {
+      "source": "/wedding/rsvp",
+      "destination": "/wedding/rsvp/index.html"
+    },
+    {
+      "source": "/wedding/rsvp/",
+      "destination": "/wedding/rsvp/index.html"
+    }
+  ]
 }
