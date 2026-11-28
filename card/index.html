@@ -39,16 +39,30 @@ body{margin:0;color:var(--ivory);font-family:var(--body);font-size:17px;line-hei
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.07;
   background-image:radial-gradient(circle at 50% 50%,transparent 9px,#F7DC8B 9.5px,transparent 10.5px),radial-gradient(circle at 0 0,#F7DC8B 1.5px,transparent 2.5px),radial-gradient(circle at 100% 100%,#F7DC8B 1.5px,transparent 2.5px);
   background-size:36px 36px}
-body.sealed{overflow:hidden;height:100svh}
 a{color:inherit}
 button{font:inherit}
 .foil{background:var(--foil);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:shine 7s linear infinite}
 @keyframes shine{from{background-position:100% 0}to{background-position:-150% 0}}
 
 /* ================= ENVELOPE ================= */
-.env-stage{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;
-  background:radial-gradient(ellipse at 50% 40%,#5A1430 0,#2A0815 60%,#16030A 100%);transition:opacity 1s ease .2s,visibility 0s linear 1.2s}
-.env-stage.gone{opacity:0;visibility:hidden;pointer-events:none}
+.env-stage{position:relative;z-index:2;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
+  padding:calc(28px + env(safe-area-inset-top,0px)) 20px 28px;
+  background:radial-gradient(ellipse at 50% 42%,rgba(122,31,61,.75) 0,rgba(42,8,21,0) 70%)}
+.env-stage .envelope{transform:scale(calc(1 - var(--sp,0)*.12));opacity:calc(1 - var(--sp,0)*.7)}
+.from{text-align:center;margin:6px 0 0;opacity:0;transform:translateY(10px);transition:opacity 1s ease 2.2s,transform 1s ease 2.2s}
+.from .k{font-size:13px;letter-spacing:.1em;color:var(--gold-hi);opacity:.8;margin:0}
+.from .nm{font-family:var(--display);font-size:clamp(26px,7.6vw,32px);line-height:1.15;margin:2px 0 0}
+.from .ad{font-size:14px;color:#E2C9B4;margin:2px 0 0}
+.opened .from,.opened .drag{opacity:1;transform:none}
+.drag{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:8px;text-decoration:none;color:var(--gold-hi);font-size:15px;
+  opacity:0;transform:translateY(10px);transition:opacity 1s ease 2.8s,transform 1s ease 2.8s}
+.drag .chev{display:block;width:22px;height:22px;border-right:2px solid var(--gold-hi);border-bottom:2px solid var(--gold-hi);transform:rotate(45deg);animation:chev 1.8s ease-in-out infinite;opacity:0}
+.drag .chev+.chev{margin-top:-10px;animation-delay:.25s}
+.drag .chev+.chev+.chev{animation-delay:.5s}
+@keyframes chev{0%{opacity:0;transform:translateY(-8px) rotate(45deg)}50%{opacity:1}100%{opacity:0;transform:translateY(8px) rotate(45deg)}}
+.envelope .env-card{flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;text-align:center;padding-top:7%}
+.env-card small{font-size:clamp(11px,3vw,13px);color:var(--gold-lo);letter-spacing:.06em}
+.env-card em{font-style:normal;font-size:clamp(11px,3.1vw,13px);color:var(--ink-soft)}
 .env-top{text-align:center}
 .env-top .s{font-size:14px;letter-spacing:.08em;color:var(--gold-hi);opacity:.85;margin:0}
 .env-top .t{font-family:var(--display);font-size:clamp(30px,9vw,40px);line-height:1.15;margin:4px 0 0}
@@ -72,18 +86,14 @@ button{font:inherit}
 .env-flap{z-index:4;transform-origin:50% 0;transition:transform .9s cubic-bezier(.5,.1,.3,1) .25s,z-index 0s linear .7s;backface-visibility:visible}
 .env-flap::before{content:"";position:absolute;inset:0 0 auto 0;height:50%;background:linear-gradient(180deg,#F3E2BF,#E4C690);clip-path:polygon(0 0,100% 0,50% 100%);border-radius:10px 10px 0 0}
 .env-flap::after{content:"";position:absolute;inset:0 0 auto 0;height:50%;clip-path:polygon(0 0,100% 0,50% 100%);background:linear-gradient(180deg,transparent 60%,rgba(138,90,25,.18))}
-.seal{position:absolute;z-index:6;left:50%;top:48%;width:clamp(70px,20vw,84px);aspect-ratio:1;transform:translate(-50%,-50%);border:0;padding:0;cursor:pointer;background:none;
+.seal{position:absolute;z-index:6;left:50%;top:48%;width:clamp(70px,20vw,84px);aspect-ratio:1;transform:translate(-50%,-50%);
   transition:transform .5s cubic-bezier(.5,0,.5,1),opacity .4s ease}
 .seal svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
-.seal:focus-visible{outline:2px solid var(--gold-hi);outline-offset:6px;border-radius:50%}
 .seal::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:2px solid var(--gold-hi);opacity:0;animation:ping 2.2s ease-out infinite}
 @keyframes ping{0%{transform:scale(.85);opacity:.7}100%{transform:scale(1.35);opacity:0}}
-.tap{font-size:15px;color:var(--gold-hi);letter-spacing:.04em;margin:0;animation:breathe 2.4s ease-in-out infinite}
-@keyframes breathe{50%{opacity:.45}}
 .open .seal{transform:translate(-50%,-50%) scale(1.5);opacity:0}
 .open .env-flap{transform:rotateX(180deg);z-index:0}
-.open .env-card{transform:translateY(-62%)}
-.open ~ .tap{opacity:0;animation:none}
+.open .env-card{transform:translateY(-58%)}
 
 /* ================= LAYOUT ================= */
 main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:calc(36px + env(safe-area-inset-top,0px)) 18px 40px}
@@ -169,6 +179,8 @@ section{margin:0 0 64px}
 .tl h3{font-family:var(--display);font-weight:400;font-size:27px;line-height:1.15;margin:0;color:var(--gold-hi)}
 .tl p{margin:2px 0 0;color:#EFDCCB;font-size:16px}
 .tl .tm{color:var(--marigold)}
+.tl .pl{font-size:14px;color:#CDB3A3;margin-top:4px}
+.tl .pl::before{content:"⌖ ";color:var(--gold)}
 .badge{display:inline-block;font-size:12px;padding:1px 10px;border-radius:999px;margin-left:8px;vertical-align:middle;border:1px solid currentColor}
 .badge.today{color:#FFD27A;background:rgba(242,154,31,.18)}
 .badge.done{color:#BFA9A0}
@@ -197,6 +209,9 @@ section{margin:0 0 64px}
 .venue{text-align:center}
 .venue .pal{width:110px;height:110px;color:var(--maroon);margin:0 auto 4px;display:block}
 .venue .k{font-size:14px;letter-spacing:.08em;color:var(--gold-lo);margin:0}
+.venues{display:grid;gap:22px}
+@media (min-width:700px){.venues{grid-template-columns:1fr 1fr}.venues .venue{display:flex;flex-direction:column}.venues .btns{margin-top:auto;padding-top:18px}}
+.venue .when{margin-top:10px!important;font-size:15px;color:var(--maroon);background:rgba(122,31,61,.07);display:inline-block;padding:4px 14px;border-radius:999px}
 .venue .v{font-family:var(--display);color:var(--maroon);font-size:clamp(32px,9.4vw,42px);line-height:1.15;margin:4px 0 6px}
 .venue p{margin:0}
 .btns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:18px}
@@ -209,7 +224,7 @@ section{margin:0 0 64px}
 
 footer{position:relative;z-index:1;text-align:center;padding:10px 18px calc(40px + env(safe-area-inset-bottom,0px));color:#D9BFA9}
 footer .fn{font-family:var(--display);font-size:30px;margin:0}
-footer button{margin-top:14px;background:none;border:1px solid rgba(201,151,63,.5);color:var(--gold-hi);border-radius:999px;padding:8px 18px;cursor:pointer;font-size:14px}
+footer .up{display:inline-block;text-decoration:none;margin-top:14px;background:none;border:1px solid rgba(201,151,63,.5);color:var(--gold-hi);border-radius:999px;padding:8px 18px;cursor:pointer;font-size:14px}
 
 #petals{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 
@@ -228,7 +243,7 @@ footer button{margin-top:14px;background:none;border:1px solid rgba(201,151,63,.
 }
 </style>
 </head>
-<body class="sealed">
+<body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -314,15 +329,15 @@ footer button{margin-top:14px;background:none;border:1px solid rgba(201,151,63,.
   </defs>
 </svg>
 
-<!-- ================= ENVELOPE ================= -->
-<div class="env-stage" id="stage">
+<!-- ================= OPENING ================= -->
+<header class="env-stage" id="stage">
   <div class="env-top">
     <p class="s">॥ श्री गणेशाय नमः ॥</p>
     <p class="t foil">शुभ विवाह</p>
   </div>
-  <div class="envelope" id="envelope">
+  <div class="envelope" id="envelope" aria-hidden="true">
     <div class="env-back"></div>
-    <div class="env-card"><span>विनम्र संग मनीषा</span></div>
+    <div class="env-card"><small>श्री निमंत्रण</small><span>विनम्र संग मनीषा</span><em>06 एवं 11 दिसम्बर 2026</em></div>
     <div class="env-front"></div>
     <div class="env-addr">
       <div class="l1">श्रीमान्</div>
@@ -330,24 +345,29 @@ footer button{margin-top:14px;background:none;border:1px solid rgba(201,151,63,.
       <div class="dt">श्री निमंत्रण · 06 दिसम्बर 2026, रविवार</div>
     </div>
     <div class="env-flap"></div>
-    <button class="seal" id="seal" type="button" aria-label="निमंत्रण खोलें">
-      <svg viewBox="0 0 100 100" aria-hidden="true">
+    <div class="seal">
+      <svg viewBox="0 0 100 100">
         <path d="M50 3 C62 6 70 2 78 10 C86 18 94 24 96 36 C99 48 94 56 97 66 C94 78 84 84 76 92 C66 98 58 95 50 97 C40 99 32 95 24 92 C14 86 8 78 5 66 C2 56 6 46 4 36 C8 24 14 16 22 10 C30 4 38 6 50 3Z" fill="url(#wax)"/>
         <circle cx="50" cy="50" r="33" fill="none" stroke="#5A0E24" stroke-width="2" opacity=".6"/>
         <circle cx="50" cy="50" r="30" fill="none" stroke="url(#gfoil)" stroke-width="1.6"/>
         <text x="50" y="57" text-anchor="middle" font-family="Rozha, serif" font-size="19" fill="url(#gfoil)">वि ❖ म</text>
       </svg>
-    </button>
+    </div>
   </div>
-  <p class="tap">मुहर को छूकर निमंत्रण खोलें</p>
-</div>
+  <div class="from">
+    <p class="k">प्रेषक</p>
+    <p class="nm foil">सन्तोष कुमार दुबे</p>
+    <p class="ad">पीपरीपुर, भरथना, इटावा</p>
+  </div>
+  <a class="drag" href="#invite">निमंत्रण पढ़ने के लिए नीचे खिसकाएँ<span class="chev"></span><span class="chev"></span><span class="chev"></span></a>
+</header>
 
 <canvas id="petals" aria-hidden="true"></canvas>
 
-<main id="main" aria-hidden="true">
+<main id="main">
 
   <!-- ================= HERO ================= -->
-  <section class="hero">
+  <section class="hero" id="invite">
     <div class="mandala-wrap reveal">
       <svg class="mandala" id="mandala1" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
       <svg class="mandala m2" id="mandala2" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
@@ -430,15 +450,15 @@ footer button{margin-top:14px;background:none;border:1px solid rgba(201,151,63,.
     <ol class="timeline">
       <li class="tl reveal" data-day="2026-12-06">
         <div class="ic"><svg aria-hidden="true"><use href="#kalash"/></svg></div>
-        <div class="box"><h3>लग्नोत्सव</h3><p>06 दिसम्बर 2026, दिन रविवार</p></div>
+        <div class="box"><h3>लग्नोत्सव</h3><p>06 दिसम्बर 2026, दिन रविवार</p><p class="pl">शशि विलास पैलेस, भरथना (इटावा)</p></div>
       </li>
       <li class="tl reveal" data-day="2026-12-06">
         <div class="ic"><svg aria-hidden="true"><use href="#thali"/></svg></div>
-        <div class="box"><h3>प्रीतिभोज</h3><p>06 दिसम्बर 2026, दिन रविवार</p><p class="tm">दोपहर 4 बजे से आपके आगमन तक</p></div>
+        <div class="box"><h3>प्रीतिभोज</h3><p>06 दिसम्बर 2026, दिन रविवार</p><p class="tm">दोपहर 4 बजे से आपके आगमन तक</p><p class="pl">शशि विलास पैलेस, भरथना (इटावा)</p></div>
       </li>
       <li class="tl reveal" data-day="2026-12-11">
         <div class="ic"><svg aria-hidden="true"><use href="#mandap"/></svg></div>
-        <div class="box"><h3>शुभविवाह</h3><p>11 दिसम्बर 2026, दिन शुक्रवार</p><p class="tm">रात्रि बेला</p></div>
+        <div class="box"><h3>शुभविवाह एवं बारात</h3><p>11 दिसम्बर 2026, दिन शुक्रवार</p><p class="tm">रात्रि बेला · शाम 7 बजे से</p><p class="pl">मेघना हॉल, एस.के. मोहित पैलेस, झिलमिल कॉलोनी, दिल्ली</p></div>
       </li>
       <li class="tl reveal" data-day="2026-12-12">
         <div class="ic"><svg aria-hidden="true"><use href="#doli"/></svg></div>
@@ -499,36 +519,57 @@ footer button{margin-top:14px;background:none;border:1px solid rgba(201,151,63,.
     </div>
   </section>
 
-  <!-- ================= VENUE ================= -->
+  <!-- ================= VENUES ================= -->
+  <section class="solo">
+    <div class="center reveal">
+      <p class="kicker">कार्यस्थल</p>
+      <h2 class="h2 foil">शुभ स्थान</h2>
+      <svg class="divider" aria-hidden="true"><use href="#divider"/></svg>
+    </div>
+    <div class="venues">
+      <div class="paper venue reveal">
+      <svg class="corner tl" aria-hidden="true"><use href="#corner"/></svg><svg class="corner tr" aria-hidden="true"><use href="#corner"/></svg>
+      <svg class="corner bl" aria-hidden="true"><use href="#corner"/></svg><svg class="corner br" aria-hidden="true"><use href="#corner"/></svg>
+        <svg class="pal" viewBox="0 0 120 120" aria-hidden="true"><use href="#palace"/></svg>
+        <p class="k">लग्नोत्सव एवं प्रीतिभोज</p>
+        <h3 class="v">शशि विलास पैलेस</h3>
+        <p>कृष्णा नगर, इटावा रोड, भरथना (इटावा)</p>
+        <p class="when">06 दिसम्बर 2026, रविवार · दोपहर 4 बजे से</p>
+        <div class="btns"><a class="btn pri" href="https://www.google.com/maps/search/?api=1&amp;query=Shashi+Vilas+Palace+Bharthana+Etawah" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>नक्शे में देखें</a></div>
+      </div>
+      <div class="paper venue reveal">
+      <svg class="corner tl" aria-hidden="true"><use href="#corner"/></svg><svg class="corner tr" aria-hidden="true"><use href="#corner"/></svg>
+      <svg class="corner bl" aria-hidden="true"><use href="#corner"/></svg><svg class="corner br" aria-hidden="true"><use href="#corner"/></svg>
+        <svg class="pal" viewBox="0 0 100 100" aria-hidden="true"><use href="#mandap"/></svg>
+        <p class="k">शुभविवाह एवं बारात</p>
+        <h3 class="v">एस.के. मोहित पैलेस</h3>
+        <p>मेघना हॉल, झिलमिल कॉलोनी, दिल्ली</p>
+        <p class="when">11 दिसम्बर 2026, शुक्रवार · शाम 7 बजे से</p>
+        <div class="btns"><a class="btn pri" href="https://www.google.com/maps/search/?api=1&amp;query=SK+Mohit+Palace+Jhilmil+Colony+Delhi" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>नक्शे में देखें</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SENDER ================= -->
   <section class="solo reveal">
     <div class="paper venue">
       <svg class="corner tl" aria-hidden="true"><use href="#corner"/></svg><svg class="corner tr" aria-hidden="true"><use href="#corner"/></svg>
       <svg class="corner bl" aria-hidden="true"><use href="#corner"/></svg><svg class="corner br" aria-hidden="true"><use href="#corner"/></svg>
-      <svg class="pal" viewBox="0 0 120 120" aria-hidden="true"><use href="#palace"/></svg>
-      <p class="k">कार्यस्थल</p>
-      <h2 class="v">शशि विलास पैलेस</h2>
-      <p>कृष्णा नगर, इटावा रोड, भरथना (इटावा)</p>
+      <p class="k">प्रेषक</p>
+      <p class="v" style="margin-top:6px">सन्तोष कुमार दुबे</p>
+      <p>निवास- पीपरीपुर, भरथना इटावा (मानिकपुर रोड, इटावा)</p>
       <div class="btns">
-        <a class="btn pri" href="https://www.google.com/maps/search/?api=1&amp;query=Shashi+Vilas+Palace+Bharthana+Etawah" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>नक्शे में देखें</a>
-      </div>
-      <div class="sender">
-        <p class="k2">प्रेषक</p>
-        <p class="nm">सन्तोष कुमार दुबे</p>
-        <p>पीपरीपुर, भरथना इटावा (मानिकपुर रोड, इटावा)</p>
-        <div class="btns">
-          <a class="btn" href="tel:+919258940519"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>9258940519</a>
-          <a class="btn" href="tel:+919917352300"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>9917352300</a>
-        </div>
+        <a class="btn" href="tel:+919258940519"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>9258940519</a>
+        <a class="btn" href="tel:+919917352300"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>9917352300</a>
       </div>
     </div>
   </section>
 </main>
 
-<footer id="foot" aria-hidden="true">
+<footer id="foot">
   <p class="fn foil">विनम्र ❖ मनीषा</p>
   <p style="margin:4px 0 0;font-size:15px">आपके आशीर्वाद की प्रतीक्षा में</p>
-  <button type="button" id="again">निमंत्रण फिर से खोलें ↺</button>
+  <a class="up" href="#stage">ऊपर जाएँ ↑</a>
 </footer>
 
 <script>
@@ -615,26 +656,13 @@ footer button{margin-top:14px;background:none;border:1px solid rgba(201,151,63,.
     if(P.length) raf=requestAnimationFrame(step); else { raf=0; cx.clearRect(0,0,innerWidth,innerHeight); }
   }
 
-  /* ---------- open / reopen ---------- */
-  const stage=$("stage"), env=$("envelope"), main=$("main"), foot=$("foot");
-  function open(){
-    if(env.classList.contains("open")) return;
-    env.classList.add("open");
-    setTimeout(()=>shower(6500), reduce?0:700);
-    setTimeout(()=>{
-      stage.classList.add("gone"); document.body.classList.remove("sealed");
-      main.removeAttribute("aria-hidden"); foot.removeAttribute("aria-hidden");
-      scrollTo(0,0); watch();
-    }, reduce?50:1900);
-  }
-  $("seal").addEventListener("click",open);
-  $("envelope").addEventListener("click",e=>{ if(e.target.closest(".seal")) return; open(); });
-  $("again").addEventListener("click",()=>{
-    document.querySelectorAll(".reveal").forEach(el=>el.classList.remove("in"));
-    env.classList.remove("open"); stage.classList.remove("gone"); document.body.classList.add("sealed");
-    main.setAttribute("aria-hidden","true"); foot.setAttribute("aria-hidden","true");
-    setTimeout(()=>$("seal").focus(),300);
-  });
+  /* ---------- opening: auto-play, then invite to scroll ---------- */
+  const stage=$("stage"), env=$("envelope");
+  watch();
+  setTimeout(()=>{ env.classList.add("open"); stage.classList.add("opened"); setTimeout(()=>shower(6500), reduce?0:700); }, reduce?0:900);
+  let ticking=false;
+  addEventListener("scroll",()=>{ if(ticking) return; ticking=true; requestAnimationFrame(()=>{
+    stage.style.setProperty("--sp", Math.min(1, scrollY/(innerHeight*.8)).toFixed(3)); ticking=false; }); },{passive:true});
 })();
 </script>
 </body>

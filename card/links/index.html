@@ -26,6 +26,12 @@ ul{list-style:none;padding:0;margin:22px 0 0}
 li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 li a{color:var(--gold);font-size:1rem;white-space:nowrap}
 .note{font-size:.9rem;color:var(--soft);margin-top:18px}
+.guests{margin-top:26px}
+.guests h2{font-family:"Rozha One",serif;font-weight:400;color:var(--maroon);font-size:1.5rem;margin:0 0 6px}
+.g{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.g .who{line-height:1.25}.g .who small{display:block;font-size:.85rem;color:var(--soft)}
+.g button{padding:7px 12px;font-size:.95rem}
+.g.sent .who::after{content:" ✓";color:#3C8A4A}
 </style>
 </head>
 <body>
@@ -42,6 +48,10 @@ li a{color:var(--gold);font-size:1rem;white-space:nowrap}
     </div>
     <p class="out" id="out"></p>
   </div>
+  <section class="guests">
+    <h2>अतिथि सूची</h2>
+    <div id="glist"></div>
+  </section>
   <ul id="list" aria-label="इस फ़ोन पर बनाए गए लिंक"></ul>
   <p class="note">अंग्रेज़ी निमंत्रण के लिंक अलग से <a href="/wedding/links/">/wedding/links</a> पर बनते हैं।</p>
 </main>
@@ -63,6 +73,30 @@ document.getElementById("open").onclick=()=>{ const v=get(); if(!v) return; save
 document.getElementById("wa").onclick=()=>{ const v=get(); if(!v) return; const u=link(v); save(v);
   const msg=`आदरणीय ${v},\nचि. विनम्र संग आयु. कु. मनीषा के शुभ विवाह के मंगल अवसर पर आप सपरिवार सादर आमंत्रित हैं।\nप्रीतिभोज: 06 दिसम्बर 2026 · शुभविवाह: 11 दिसम्बर 2026\nनिमंत्रण पत्र: ${u}`;
   window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank","noopener"); out.textContent=pretty(u); };
+
+// ---- fixed guest list (from the handwritten list) ----
+const GUESTS=[
+  ["पुष्पेन्द्र कुमार दुबे"],["जितेन्द्र कुमार दुबे"],["गिरीशनारायण दुबे"],["प्रेम मिश्रा","कानपुर"],
+  ["प्रभाकर दुबे"],["भानुप्रकाश दीक्षित"],["रवीन्द्र कुमार दुबे"],["मनोज कुमार दुबे"],
+  ["आनन्द कुमार दुबे"],["पाण्डेय जी","दिल्ली"],["दिनेश शर्मा","दिल्ली"]
+];
+let sent=[]; try{sent=JSON.parse(localStorage.getItem("card-sent")||"[]")}catch(e){}
+const waMsg=(v,u)=>`आदरणीय ${v},\nचि. विनम्र संग आयु. कु. मनीषा के शुभ विवाह के मंगल अवसर पर आप सपरिवार सादर आमंत्रित हैं।\nप्रीतिभोज: 06 दिसम्बर 2026 · शुभविवाह: 11 दिसम्बर 2026\nनिमंत्रण पत्र: ${u}`;
+function renderGuests(){
+  const box=document.getElementById("glist"); box.innerHTML="";
+  GUESTS.forEach(([name,city])=>{
+    const row=document.createElement("div"); row.className="g"+(sent.includes(name)?" sent":"");
+    const who=document.createElement("div"); who.className="who"; who.textContent=name;
+    if(city){const c=document.createElement("small"); c.textContent=city; who.append(c);}
+    const w=document.createElement("button"); w.className="primary"; w.type="button"; w.textContent="WhatsApp";
+    w.onclick=()=>{ const u=link(name); window.open("https://wa.me/?text="+encodeURIComponent(waMsg(name,u)),"_blank","noopener");
+      if(!sent.includes(name)){sent.push(name); try{localStorage.setItem("card-sent",JSON.stringify(sent))}catch(e){}} renderGuests(); };
+    const c=document.createElement("button"); c.type="button"; c.textContent="कॉपी";
+    c.onclick=async()=>{ const u=link(name); try{await navigator.clipboard.writeText(u); c.textContent="✓"}catch(e){prompt("लिंक",u)} setTimeout(()=>c.textContent="कॉपी",1500); };
+    row.append(who,w,c); box.append(row);
+  });
+}
+renderGuests();
 </script>
 </body>
 </html>
