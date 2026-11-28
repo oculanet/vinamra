@@ -29,7 +29,7 @@ jobs:
           cp index.html CNAME dist/
           cp -r wedding dist/wedding
           cp -r card dist/card
-          printf "User-agent: *\nDisallow: /wedding/links/\n" > dist/robots.txt
+          printf "User-agent: *\nDisallow: /wedding/links/\nDisallow: /card/links/\n" > dist/robots.txt
           touch dist/.nojekyll
 
       - name: Upload artifact

@@ -30,21 +30,7 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:#EFE4D2 radial-gradient(circle at 50% 0,#F7EEDD 0,#E8DAC2 100%) fixed;color:var(--ink);font-family:var(--body);line-height:1.45}
 a{color:inherit}
 
-/* ---------- toolbar (screen only) ---------- */
-.bar{position:sticky;top:0;z-index:5;background:rgba(90,20,48,.96);color:#FFF4E0;padding:10px 12px calc(10px);padding-top:calc(10px + env(safe-area-inset-top,0px));box-shadow:0 2px 14px rgba(0,0,0,.18)}
-.bar-in{max-width:620px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.bar label{font-size:15px;white-space:nowrap}
-.bar input{flex:1 1 160px;min-width:0;font:inherit;font-size:16px;padding:8px 14px;border-radius:999px;border:1px solid var(--gold-2);background:#FFF9EE;color:var(--ink)}
-.bar button{font:inherit;font-size:15px;padding:8px 14px;border-radius:999px;border:1px solid var(--gold-2);background:transparent;color:#FFF4E0;cursor:pointer;white-space:nowrap}
-.bar button.pri{background:var(--gold-2);color:var(--maroon-2);border-color:var(--gold-2)}
-.bar button:focus-visible,.bar input:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.bar .msg{flex-basis:100%;font-size:13px;color:var(--gold-soft);min-height:0;margin:0;word-break:break-all}
-.bar .msg:empty{display:none}
-.bar.guest .edit-only{display:none}
-.bar:not(.guest) .guest-only{display:none}
-
-.sheets{display:flex;flex-direction:column;align-items:center;gap:22px;padding:22px 12px 48px}
-.hint{font-size:14px;color:var(--ink-soft);text-align:center;margin:0;max-width:34em}
+.sheets{display:flex;flex-direction:column;align-items:center;gap:22px;padding:calc(22px + env(safe-area-inset-top,0px)) 12px 48px}
 
 /* ---------- a card sheet ---------- */
 .page{position:relative;width:min(100%,600px);container-type:inline-size;background:var(--cream);box-shadow:0 10px 30px rgba(74,19,40,.18),0 1px 3px rgba(74,19,40,.2);overflow:hidden}
@@ -94,7 +80,7 @@ a{color:inherit}
 .to .fill{flex:1;border-bottom:calc(.3*var(--u)) dotted var(--ink-soft);min-height:calc(5.6*var(--u));font-family:var(--hand);color:var(--maroon-2);font-size:calc(4.4*var(--u));line-height:1.25;padding-left:calc(1*var(--u));overflow-wrap:anywhere}
 .to .blank{border-bottom:calc(.3*var(--u)) dotted var(--ink-soft);height:calc(5.6*var(--u));margin-left:calc(4*var(--u))}
 .to.named .blank{display:none}
-.sender{margin-top:auto;padding-top:calc(4*var(--u));width:100%;text-align:left;padding:0 calc(2*var(--u))}
+.sender{margin-top:auto;width:100%;text-align:left;padding:calc(4*var(--u)) calc(2*var(--u)) 0}
 .sender .k{color:var(--maroon);font-size:calc(2.6*var(--u))}
 .sender .nm{font-family:var(--display);color:var(--maroon);font-size:calc(5*var(--u));line-height:1.15;display:block}
 .sender p{margin:calc(.3*var(--u)) 0 0}
@@ -147,7 +133,7 @@ a{color:inherit}
 @media print{
   :root{--u:1.48mm}
   html,body{background:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .bar,.hint,.foot,.screen-only{display:none!important}
+  .foot,.screen-only{display:none!important}
   .sheets{display:block;padding:0}
   .page{width:148mm;height:210mm;box-shadow:none;break-after:page;page-break-after:always;container-type:normal}
   .page:last-child{break-after:auto;page-break-after:auto}
@@ -252,20 +238,8 @@ a{color:inherit}
   </defs>
 </svg>
 
-<div class="bar" id="bar">
-  <div class="bar-in">
-    <label for="guest" class="edit-only">अतिथि का नाम</label>
-    <input id="guest" class="edit-only" type="text" placeholder="जैसे: श्री रामकिशोर मिश्र जी" autocomplete="off" enterkeyhint="done">
-    <button type="button" class="pri" id="print">प्रिंट / PDF</button>
-    <button type="button" class="edit-only" id="copy">लिंक कॉपी</button>
-    <button type="button" class="edit-only" id="wa">WhatsApp</button>
-    <button type="button" class="guest-only" id="edit" aria-label="नाम बदलें">✎ नाम</button>
-    <p class="msg" id="msg" aria-live="polite"></p>
-  </div>
-</div>
 
 <div class="sheets">
-  <p class="hint screen-only" id="hint">नाम लिखें — कार्ड पर “श्रीमान् श्री” के आगे वही नाम छपेगा। हर अतिथि के लिए अलग लिंक कॉपी करें या सीधे प्रिंट करें।</p>
 
   <!-- ================= PAGE 1 : निमंत्रण (envelope) ================= -->
   <section class="page cream2" aria-label="निमंत्रण">
@@ -431,47 +405,15 @@ a{color:inherit}
 
 <script>
 (function(){
-  const $ = id => document.getElementById(id);
-  const bar=$("bar"), input=$("guest"), fill=$("fill"), to=$("to"), msg=$("msg"), hint=$("hint");
-  const BASE = location.origin + location.pathname;
-
-  // name travels in the hash, e.g. /card/#Sharma-Ji  or  /card/#शर्मा-जी
+  // guest name travels in the link: /card/#Sharma-Ji  or  /card/#शर्मा-जी
   const clean = s => (s||"").replace(/[-_]+/g," ").replace(/[^\p{L}\p{M}\p{N} .']/gu,"").replace(/\s+/g," ").trim().slice(0,60);
-  const fromHash = () => { try{ return clean(decodeURIComponent(location.hash.slice(1))); }catch(e){ return clean(location.hash.slice(1)); } };
-  const linkFor = n => BASE + (n ? "#" + encodeURIComponent(n.replace(/\s+/g,"-")).replace(/%2D/g,"-") : "");
-
-  function show(n){
-    fill.textContent = n;
-    to.classList.toggle("named", !!n);
+  const fill = document.getElementById("fill"), to = document.getElementById("to");
+  function show(){
+    let n=""; try{ n=clean(decodeURIComponent(location.hash.slice(1))); }catch(e){ n=clean(location.hash.slice(1)); }
+    fill.textContent = n; to.classList.toggle("named", !!n);
     document.title = n ? `${n} — शुभ विवाह निमंत्रण · विनम्र संग मनीषा` : "शुभ विवाह · विनम्र संग मनीषा";
   }
-
-  const initial = fromHash();
-  if(initial){ input.value = initial; bar.classList.add("guest"); hint.hidden = true; }
-  show(initial);
-
-  input.addEventListener("input", () => {
-    const n = clean(input.value);
-    show(n);
-    history.replaceState(null, "", n ? "#" + n.replace(/\s+/g,"-") : location.pathname);
-    msg.textContent = "";
-  });
-  addEventListener("hashchange", () => { const n = fromHash(); input.value = n; show(n); });
-
-  $("edit").onclick = () => { bar.classList.remove("guest"); hint.hidden = false; input.focus(); input.select(); };
-  $("print").onclick = () => window.print();
-
-  function need(){ const n = clean(input.value); if(!n){ msg.textContent = "पहले अतिथि का नाम लिखें।"; input.focus(); } return n; }
-  $("copy").onclick = async () => {
-    const n = need(); if(!n) return; const u = linkFor(n);
-    try{ await navigator.clipboard.writeText(u); msg.textContent = "कॉपी हो गया: " + decodeURIComponent(u); }
-    catch(e){ msg.textContent = decodeURIComponent(u); }
-  };
-  $("wa").onclick = () => {
-    const n = need(); if(!n) return; const u = linkFor(n);
-    const text = `आदरणीय ${n},\nचि. विनम्र संग आयु. कु. मनीषा के शुभ विवाह के मंगल अवसर पर आप सपरिवार सादर आमंत्रित हैं।\nप्रीतिभोज: 06 दिसम्बर 2026 · शुभविवाह: 11 दिसम्बर 2026\nनिमंत्रण पत्र: ${u}`;
-    window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
-  };
+  show(); addEventListener("hashchange", show);
 })();
 </script>
 </body>
